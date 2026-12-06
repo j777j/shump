@@ -1,5 +1,18 @@
 #include "ft_shmup.h"
 
+/* HP が 0 のときは減らさず、0 になった時点でゲームオーバーにする。 */
+static void	_damage_player(t_game *game)
+{
+	if (game->stat.hp > 0)
+	{
+		game->stat.hp = game->stat.hp - 1;
+	}
+	if (game->stat.hp == 0)
+	{
+		game->status = OVER;
+	}
+}
+
 static t_entity	*_find_available_slot(t_entity *array, size_t size)
 {
 	size_t	i;
@@ -45,6 +58,45 @@ static void	_game_destroy_entity(t_game *game, t_entity *entity)
 	{
 		entity->active = 0;
 		game->board.entity_counter--;
+	}
+}
+
+/*
+ * 前の更新で重なった敵と弾を、弾が動いて離れる前に処理する。
+ * 移動した後の当たり判定は、game_update の既存の処理で続ける。
+ */
+static void	_resolve_existing_hits(t_game *game)
+{
+	t_entity	*enemy;
+	t_entity	*bullet;
+
+	for (int enemy_index = 0; enemy_index < ENEMIES_ARRAY_SIZE;
+		enemy_index++)
+	{
+		/* enemy は、今回調べる敵または敵弾を指す。 */
+		enemy = &game->board.enemies[enemy_index];
+		/* 自機にも重なっている場合は、後の処理で自機への命中を優先する。 */
+		if (entity_check_collision(game->player, *enemy))
+		{
+			continue ;
+		}
+		for (int bullet_index = 0; bullet_index < FRIENDS_ARRAY_SIZE;
+			bullet_index++)
+		{
+			bullet = &game->board.friends[bullet_index];
+			if (entity_check_collision(*enemy, *bullet))
+			{
+				/* 敵弾を消した場合は、敵の撃破数には加えない。 */
+				if (enemy->type == ENEMY)
+				{
+					game->stat.n_kills++;
+				}
+				_game_destroy_entity(game, enemy);
+				_game_destroy_entity(game, bullet);
+				/* この敵の処理は終わったので、次の敵へ進む。 */
+				break ;
+			}
+		}
 	}
 }
 
@@ -124,7 +176,7 @@ void	game_update_player_position(t_game *game, int x, int y)
 			}
 			if (game->board.enemies[i].type == ENEMY_LASER)
 			{
-				--game->stat.hp;
+				_damage_player(game);
 			}
 			_game_destroy_entity(game, &game->board.enemies[i]);
 		}
@@ -160,6 +212,8 @@ void	game_update(t_game *game)
 	}
 	if (game->frame_counter % (TIME_BETWEEN_WAVES / MAX_FPS) == 0 && randint(0, 100) < 7)
 		game_add_enemy(game);
+
+	_resolve_existing_hits(game);
 
 	// FOR EACH FRIEND
 	for (int i = 0; i < FRIENDS_ARRAY_SIZE; i++)
@@ -209,7 +263,7 @@ void	game_update(t_game *game)
 			else
 			{
 				_game_destroy_entity(game, &game->board.enemies[i]);
-				game->stat.hp--;
+				_damage_player(game);
 			}
 		}
 		else
@@ -235,7 +289,9 @@ void	game_update(t_game *game)
 			if (is_out_of_box(&enemies[i]))
 			{
 				if (enemies[i].type == ENEMY)
-					--game->stat.hp;
+				{
+					_damage_player(game);
+				}
 				_game_destroy_entity(game, &enemies[i]);
 			}
 		}

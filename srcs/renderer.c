@@ -60,14 +60,14 @@ static void	_render_entities(t_game *game, WINDOW *gamewin)
 		wattroff(gamewin, COLOR_PAIR(random_color) | A_DIM);
 	}
 	
-	wattron(gamewin, COLOR_PAIR(2) | A_DIM);
+	wattron(gamewin, COLOR_PAIR(1));
 	for (int i = 0; i < FRIENDS_ARRAY_SIZE; ++i)
 	{
 		current = game->board.friends[i];
 		if(current.active)
 			mvwaddch(gamewin, current.position.y, current.position.x, current.sprite);
 	}
-	wattroff(gamewin, COLOR_PAIR(2) | A_DIM);
+	wattroff(gamewin, COLOR_PAIR(1));
 	for (int i = 0; i < ENEMIES_ARRAY_SIZE; ++i)
 	{
 		current = game->board.enemies[i];

@@ -47,10 +47,12 @@ static void	_configure_global_components(void)
 	if (has_colors() == FALSE)
 	{
 		endwin();
-		write(2, ERR_NOCOLORS, strlen(ERR_NOCOLORS));
+		fprintf(stderr, "%s", ERR_NOCOLORS);
+		/* endwin は端末を戻すだけなので、ここでプログラムも終了する。 */
+		exit(EXIT_FAILURE);
 	}
 	start_color();
-	init_pair(1, COLOR_BLACK, COLOR_BLACK);
+	init_pair(1, COLOR_YELLOW, COLOR_BLACK);
 	init_pair(2, COLOR_RED, COLOR_BLACK);
 	init_pair(3, COLOR_WHITE, COLOR_BLACK);
 	init_pair(4, COLOR_MAGENTA, COLOR_BLACK);
@@ -69,12 +71,17 @@ static void	_run_game(t_game *game, t_windows windows)
 	while (game->status != OVER && game->status != STOPPED)
 	{
 		handle_input(game);
+		/* Q が押された後は、更新で終了状態を上書きさせない。 */
+		if (game->status == STOPPED)
+		{
+			break ;
+		}
 		getmaxyx(stdscr, y, x);
 		if (x != origin_x || y != origin_y)
 		{
 			game->status = STOPPED;
 			endwin();
-			write(2, ERR_RESIZED, strlen(ERR_RESIZED));
+			fprintf(stderr, "%s", ERR_RESIZED);
 			return ;
 		}
 		if (game->status != PAUSED)
@@ -83,7 +90,11 @@ static void	_run_game(t_game *game, t_windows windows)
 		if (game->status != PAUSED)
 			game_render(game, windows.gamewin);
 		else
+		{
 			pause_render(windows.pausewin);
+			/* 一時停止中は game_update 内の待機を通らないため、10 ms 休む。 */
+			usleep(10000);
+		}
 	}
 	if (game->status == OVER)
 		gameover_render(game, windows.gameoverwin);
@@ -98,14 +109,14 @@ int	main(void)
 	_configure_global_components();
 	if (!stdscr)
 	{
-		write(2, MEMORY_ERROR_MSG, strlen(MEMORY_ERROR_MSG));
+		fprintf(stderr, "%s", MEMORY_ERROR_MSG);
 		return (1);
 	}
 	getmaxyx(stdscr, y, x);
 	if (x < MAX_WIDTH || y < (MENU_HEIGHT * 2 + GAME_HEIGHT))
 	{
 		endwin();
-		write(2, MEMORY_ERROR_MSG, strlen(MEMORY_ERROR_MSG));
+		fprintf(stderr, "%s", MEMORY_ERROR_MSG);
 		return (1);
 	}
 	center_x = x / 2;
@@ -124,7 +135,7 @@ int	main(void)
 	if (!menuwin || !gamewin || !pausewin || !gameoverwin)
 	{
 		endwin();
-		write(2, MEMORY_ERROR_MSG, strlen(MEMORY_ERROR_MSG));
+		fprintf(stderr, "%s", MEMORY_ERROR_MSG);
 		return (1);
 	}
 	while (game.status != STOPPED)
@@ -133,7 +144,8 @@ int	main(void)
 		while (game.status != STOPPED && game.status != RUNNING)
 		{
 			handle_input(&game);
-			usleep(50);
+			/* 単位はマイクロ秒。10000 µs = 10 ms。 */
+			usleep(10000);
 		}
 	}
 	endwin();

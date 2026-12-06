@@ -5,6 +5,7 @@
 # include <ncurses.h>
 # include <sys/time.h>
 # include <time.h>
+# include <stdio.h>
 # include <stdlib.h>
 # include <string.h>
 # include <unistd.h>
@@ -156,7 +157,6 @@ void		game_update_player_position(t_game *game, int x, int y);
 int			entity_advance(t_entity *entity);
 int			entity_check_collision(t_entity entity, t_entity other);
 void		entity_set_weapon(t_entity *entity, char sprite, int speed);
-void		generate_wave(t_game *game);
 
 // renderer
 void		game_render(t_game *game, WINDOW *gamewin);

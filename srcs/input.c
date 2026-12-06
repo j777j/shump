@@ -2,8 +2,11 @@
 
 static void	_handle_input_player(t_game *game, int ch)
 {
-	if (game->status == PAUSED)
+	/* 移動・射撃・敵の追加は、プレイ中だけ受け付ける。 */
+	if (game->status != RUNNING)
+	{
 		return ;
+	}
 	switch (ch)
 	{
 		case 'w':

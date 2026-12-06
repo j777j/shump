@@ -111,7 +111,7 @@ void	set_player1(t_entity *player)
 	player->direction = (t_xy){0};
 	player->speed = 0;
 	player->active = 1;
-	entity_set_weapon(player, '=', 160 / MAX_FPS);
+	entity_set_weapon(player, '=', DEFAULT_BULLET_SPEED / MAX_FPS);
 }
 
 void	set_enemy_badguy1(t_entity *enemy)
@@ -159,16 +159,4 @@ int	entity_advance(t_entity *entity)
 	entity->position.y += entity->direction.y;
 	entity->position.x += entity->direction.x;
 	return (1);
-}
-
-/**
- * @brief for each row, choose at random wether to spawn an enemy.
- */
-void	generate_wave(t_game *game)
-{
-	for (int i = 0; i < 8; ++i)
-	{
-		if (randint(0, 100) < 50)
-			game_add_enemy(game);
-	}
 }
