@@ -286,6 +286,13 @@ void	game_update(t_game *game)
 		if (game->frame_counter % enemies[i].speed == 0)
 		{
 			entity_advance(&enemies[i]);
+			if (enemies[i].type == ENEMY
+				&& entity_check_collision(game->player, enemies[i]))
+			{
+				game->stat.hp = 0;
+				game->status = OVER;
+				return ;
+			}
 			if (is_out_of_box(&enemies[i]))
 			{
 				if (enemies[i].type == ENEMY)

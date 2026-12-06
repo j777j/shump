@@ -33,6 +33,6 @@ make
 
 * `}` (Green) : Player ship (Starts with 10 HP)
 * `=` (Red) : Player laser (+100 score per enemy destroyed)
-* `X` (White) : Enemy ship (Colliding with an enemy causes instant death; letting an enemy pass the left border costs 1 HP)
+* `X` (White) : Enemy ship. If either ship moves onto the other, the game ends on that frame. An enemy that escapes past the left border costs 1 HP.
 * `-` (Red) : Enemy laser (Costs 1 HP on hit)
 * `o` / `*` / `.` (Dim colors) : Scrolling space background (decorative)
