@@ -26,7 +26,7 @@ make
 * `Space` : Shoot
 * `E` : Spawn an enemy manually
 * `P` : Pause / Resume
-* `R` : Restart (on Game Over screen)
+* `R` : Restart after victory or game over
 * `Q` : Quit
 
 ## Game Rules & Symbols
@@ -36,3 +36,7 @@ make
 * `X` (White) : Enemy ship. If either ship moves onto the other, the game ends on that frame. An enemy that escapes past the left border costs 1 HP.
 * `-` (Red) : Enemy laser (Costs 1 HP on hit)
 * `o` / `*` / `.` (Dim colors) : Scrolling space background (decorative)
+
+## Boss
+
+Destroy 10 enemies to face the boss. It fires to the left and dodges incoming shots every 12 updates. Land 10 hits to win (`VICTORY!`). Touching the boss ends the game (`GAME OVER`).

@@ -102,9 +102,18 @@ typedef struct s_board
 	int				entity_counter;
 }	t_board;
 
+typedef struct s_boss
+{
+	t_xy			position;  /* 5列×3行の機体の左上。 */
+	unsigned int	hp;
+	unsigned int	ticks;
+	int				appeared;  /* 撃破後に同じゲームで再出現するのを防ぐ。 */
+}	t_boss;
+
 typedef struct s_game
 {
 	t_game_stat		stat;
+	t_boss			boss;
 	t_game_status	status;
 	t_entity		player;
 	t_board			board;
@@ -148,6 +157,9 @@ double		randfloat(int min, int max);
 
 // core
 void		game_init(t_game *game);
+void		boss_check_hits(t_game *game);
+void		boss_update(t_game *game);
+void		boss_render(const t_boss *boss, WINDOW *win);
 int			game_shoot(t_game *game, t_entity shooter, void (*set_bullet)(t_entity shooter, t_entity *bullet));
 int			game_add_enemy(t_game *game);
 void		game_update(t_game *game);

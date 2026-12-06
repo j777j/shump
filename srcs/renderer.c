@@ -8,7 +8,8 @@ void	gameover_render(t_game *game, WINDOW *gameoverwin)
 	score = game->stat.n_kills * 100;
 	werase(gameoverwin);
 	wborder(gameoverwin, 0, 0, 0, 0, 0, 0, 0, 0);
-	mvwprintw(gameoverwin, 1, GAMEOVER_WIDTH - GAMEOVER_WIDTH / 2 - 4, "GAME OVER");
+	const char *title = game->boss.appeared && game->boss.hp == 0 ? "VICTORY!" : "GAME OVER";
+	mvwaddstr(gameoverwin, 1, (GAMEOVER_WIDTH - (int)strlen(title)) / 2, title);
 	mvwprintw(gameoverwin, 3, 2, "score: %zu", score);
 	mvwprintw(gameoverwin, 3, 18, "kills: %-4u", game->stat.n_kills);
 	mvwprintw(gameoverwin, 3, 32, "time: %lld:%02lld", cur_time / 60000, (cur_time / 1000) % 60);
@@ -96,6 +97,7 @@ void    game_render(t_game *game, WINDOW *gamewin)
 	wborder(gamewin, 0, 0, 0, 0, 0, 0, 0, 0);
 
 	_render_entities(game, gamewin);
+	boss_render(&game->boss, gamewin);
 
     wattron(gamewin, COLOR_PAIR(7) | A_BOLD);
 	mvwaddch(

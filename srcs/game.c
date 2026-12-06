@@ -110,6 +110,7 @@ void	game_init(t_game *game)
 		.start_time = time_in_milliseconds()
 	};
 	game->board = (t_board){0};
+	game->boss = (t_boss){0};
 	game->fps_start_time = time_in_milliseconds();
 	game->fps = 0.;
 	game->frame_counter = 0;
@@ -165,6 +166,9 @@ void	game_update_player_position(t_game *game, int x, int y)
 		return ;
 	game->player.position.x += x;
 	game->player.position.y += y;
+	boss_check_hits(game);
+	if (game->status == OVER)
+		return ;
 	for (int i = 0; i < ENEMIES_ARRAY_SIZE; i++)
 	{
 		if (entity_check_collision(game->player, game->board.enemies[i]))
@@ -202,6 +206,8 @@ void	game_update(t_game *game)
 	t_entity	*friends;
 	t_entity	*background;
 
+	if (game->status == OVER)
+		return ;
 	enemies = game->board.enemies;
 	friends = game->board.friends;
 	background = game->board.background;
@@ -214,6 +220,9 @@ void	game_update(t_game *game)
 		game_add_enemy(game);
 
 	_resolve_existing_hits(game);
+	boss_check_hits(game);
+	if (game->status == OVER)
+		return ;
 
 	// FOR EACH FRIEND
 	for (int i = 0; i < FRIENDS_ARRAY_SIZE; i++)
@@ -306,6 +315,8 @@ void	game_update(t_game *game)
 		if (enemies[i].type == ENEMY)
 			_enemy_shoot(game, &enemies[i]);
 	}
+	if (game->status == RUNNING)
+		boss_update(game);
 	long long dif = (1000000 * 1. / (MAX_FPS)) - (time_in_us() - game->last_frame_time);
 	if (dif >= 0)
 		usleep(dif);

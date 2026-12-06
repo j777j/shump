@@ -14,6 +14,7 @@ SRC_DIRECTORY = srcs
 SRCS=$(addprefix $(SRC_DIRECTORY)/,\
 	main.c \
 	game.c \
+	boss.c \
 	entities.c \
 	renderer.c \
 	input.c \
